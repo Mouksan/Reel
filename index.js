@@ -200,6 +200,13 @@ const FREE_LAYOUT_TEXT = 'Choose the panel arrangement that best fits this scene
 // расстановка и плеер — рандомные списки: {{divider}}, {{placement}}, {{player}}.
 
 const DEFAULT_DIVIDERS = [
+    'Рваная фотобумага | The two panels look like two photographs printed on thick white photo paper, each torn along its edge and laid right next to each other: both torn edges show rough white paper fibers, almost touching, with only a hair-thin line between them and a faint shadow.',
+    'Рваная фотобумага с зазором | The two panels look like two photographs printed on thick white photo paper, each torn along its edge and laid next to each other with a visible gap of cream-white paper between them: both torn edges rough and fibrous, slightly uneven and not perfectly aligned, with a soft shadow.',
+    'Чёрная лента с бантом | A thin glossy black satin ribbon stretched across the full width between the two panels, with a neat bow tied near the right end, the bow resting partly on the lower panel.',
+].join('\n');
+
+// Встроенный список разделителей версии 0.4.0: если он не правился, при загрузке заменяется новым.
+const LEGACY_DIVIDERS_V1 = [
     'Рваный край | A thin torn white paper edge running across the full width of the canvas between the two panels, rough fibrous ripped edge with a faint paper shadow.',
     'Рваная полоса | A wide strip of torn cream-white paper across the full width between the two panels, with rough ripped edges on both sides and a soft shadow, like a scrapbook collage.',
     'Чёрная лента с бантом | A thin glossy black satin ribbon stretched across the full width between the two panels, with a neat bow tied near the right end, the bow resting partly on the lower panel.',
@@ -257,7 +264,7 @@ A few thin white hand-drawn doodles around the detail frames: small stars, heart
 ${'{{divider}}'}
 
 === CHAT BUBBLE ===
-One messenger-style chat bubble: a light rounded bubble with a small tail, clean sans-serif black text, flawless Russian. In the bubble's lower right corner there is a tiny gray time in HH:MM format followed by two tiny gray check marks. Soft shadow, the bubble sits on top of the photos.
+One messenger-style chat bubble: a light rounded bubble with a small tail, clean sans-serif black text, flawless Russian. In the bubble's lower right corner there is a tiny gray time in HH:MM format followed by two tiny gray check marks. Soft shadow, the bubble sits on top of the photos. The Russian line appears in exactly ONE bubble, once, and nowhere else on the canvas, with no quotation marks around it.
 
 ${player}=== PLACEMENT OF DETAILS AND CHAT BUBBLE ===
 ${'{{placement}}'}
@@ -499,6 +506,7 @@ function getSettings() {
     if (!IMAGE_SIZES.includes(settings.imageSize)) settings.imageSize = defaultSettings.imageSize;
     if (typeof settings.layouts !== 'string') settings.layouts = DEFAULT_LAYOUTS;
     if (typeof settings.dividers !== 'string') settings.dividers = DEFAULT_DIVIDERS;
+    if (settings.dividers.trim() === LEGACY_DIVIDERS_V1.trim()) settings.dividers = DEFAULT_DIVIDERS;
     if (typeof settings.placements !== 'string') settings.placements = DEFAULT_PLACEMENTS;
     if (typeof settings.players !== 'string') settings.players = DEFAULT_PLAYERS;
     // Стили вернулись в 0.3 (в 0.1 были, в 0.2 убраны).
