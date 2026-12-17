@@ -191,6 +191,135 @@ const DEFAULT_LAYOUTS = [
 // Когда рандом раскладок выключен.
 const FREE_LAYOUT_TEXT = 'Choose the panel arrangement that best fits this scene.';
 
+// ═══════════════════════════════════════════════════════════════════════
+// Коллаж-сторис: два шаблона (с треком / без трека)
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Два крупных кадра, две детальки, закорючки, разделитель, пузырь
+// мессенджера с русской репликой и (в версии с треком) плеер. Разделитель,
+// расстановка и плеер — рандомные списки: {{divider}}, {{placement}}, {{player}}.
+
+const DEFAULT_DIVIDERS = [
+    'Рваный край | A thin torn white paper edge running across the full width of the canvas between the two panels, rough fibrous ripped edge with a faint paper shadow.',
+    'Рваная полоса | A wide strip of torn cream-white paper across the full width between the two panels, with rough ripped edges on both sides and a soft shadow, like a scrapbook collage.',
+    'Чёрная лента с бантом | A thin glossy black satin ribbon stretched across the full width between the two panels, with a neat bow tied near the right end, the bow resting partly on the lower panel.',
+    'Скотч | A long strip of translucent beige washi tape stuck across the full width between the two panels, slightly crooked, with zigzag-cut ends.',
+    'Кружевная лента | A thin white lace ribbon with delicate scalloped edges running across the full width between the two panels, with a soft shadow.',
+].join('\n');
+
+const DEFAULT_PLACEMENTS = [
+    'Справа сверху, пузырь справа | Detail frames: in the top-right corner of the top panel, overlapping diagonally, each slightly rotated by a few degrees. Chat bubble: on the divider on the right side, half over the top panel and half over the bottom panel.',
+    'Справа посередине, пузырь слева | Detail frames: at the right edge of the top panel near its lower end, overlapping the divider, the second frame offset down and to the right of the first. Chat bubble: small, on the left side of the bottom panel right under the divider.',
+    'Колонкой справа, пузырь с наклоном | Detail frames: stacked in a vertical column in the top-right corner of the top panel, straight, not rotated, almost touching. Chat bubble: tilted by about 5 degrees, on the right side of the divider, resting on the top edge of the bottom panel.',
+    'Стопкой справа, пузырь внизу слева | Detail frames: in the top-right corner of the top panel as a layered pair, the second frame sitting right behind the first and offset a little, like a shadow copy. Chat bubble: large, in the bottom-left corner of the bottom panel.',
+    'Слева сверху, пузырь справа | Detail frames: in the top-left corner of the top panel, overlapping slightly, with a touch of rotation. Chat bubble: on the right side of the divider, half over the top panel and half over the bottom panel.',
+].join('\n');
+
+const DEFAULT_PLAYERS = [
+    'Большая карточка | A wide rounded white card with a soft shadow: a small square album cover on the left, the track title in bold black and the artist name in gray to its right, a thin progress bar with a dot under them, and below it a row of three controls: previous, a large play button, next.',
+    'Карточка с полоской | A wide rounded white card with a soft shadow: a small square album cover on the left with a tiny pause icon on it, the track title in bold black and the artist name in gray to its right, and a thin progress bar with a dot along the bottom. No control buttons.',
+    'Плашка | A compact semi-transparent frosted-glass rounded rectangle: a small square album cover with a tiny white equalizer icon on it on the left, the track title in white and the artist name in lighter gray to its right. No progress bar, no buttons.',
+].join('\n');
+
+// Когда рандом выключен или список пуст.
+const FREE_DIVIDER_TEXT = 'Choose one divider that fits the scene: a torn white paper edge, a strip of torn paper, a black satin ribbon with a bow, washi tape or a white lace ribbon.';
+const FREE_PLACEMENT_TEXT = 'Detail frames: in one corner of the top panel, overlapping each other. Chat bubble: near the divider, away from the detail frames. Choose positions that never cover faces.';
+const FREE_PLAYER_TEXT = 'A compact rounded music player widget with a small square album cover, the track title, the artist name and a thin progress bar.';
+
+function buildStoryCollageRules(withTrack) {
+    const player = withTrack
+        ? `=== MUSIC PLAYER ===
+One small music player widget in a bottom corner of the lower panel, never touching the chat bubble and never covering faces: {{player}}
+The track title and the artist name are written exactly as given, in small clean letters. The album cover is a tiny square picture that matches the mood of the song.
+
+`
+        : '';
+    const noOther = withTrack
+        ? 'No other text anywhere: no subtitles, no captions, no titles, no repeated phrases. The only text on the canvas is the chat bubble and the player.'
+        : 'No music player, no track title, no play buttons anywhere. No other text anywhere: no subtitles, no captions, no titles, no repeated phrases. The only text on the canvas is the chat bubble.';
+    return `VERTICAL SOCIAL-MEDIA STORY COLLAGE, 2:3 canvas, aesthetic photo edit in the style of a Pinterest moodboard. Realistic cinematic photographs with soft natural light, natural muted colors and fine film grain. All characters are real living adults with natural proportions and clear skin.
+
+=== FULL-MESSAGE CHRONOLOGY ===
+Read the WHOLE post from the first paragraph to the last and tell it in order across the panels. Never draw only the ending.
+
+=== TWO MAIN PANELS ===
+The divider splits the canvas into two large photographic panels of nearly equal height (about 50% each), edge to edge, with no white margins.
+Top panel (BEGINNING / SETTING): a medium or wide shot with the main characters together in their environment, showing the place and the first action of the post.
+Bottom panel (CLIMAX / FINAL BEAT): a tight, intimate close-up on the key touch, embrace, gesture or reaction from the middle or the end of the post. Faces may be partly cropped by the frame; hands and skin contact are welcome.
+
+=== TWO DETAIL FRAMES ===
+Exactly TWO small detail photos, always together as a pair, partly overlapping each other, each with a thin white border like a small print. They show macro details from the post that are NOT repeated in the main panels: an eye, lips, hands, a cup, food, a button, a ring, a prop. The two details are different from each other.
+
+=== DOODLES ===
+A few thin white hand-drawn doodles around the detail frames: small stars, hearts, sparkles, tiny plus signs, one thin dotted arc. Delicate and unobtrusive, about 8 in total at most, never covering faces.
+
+=== DIVIDER ===
+${'{{divider}}'}
+
+=== CHAT BUBBLE ===
+One messenger-style chat bubble: a light rounded bubble with a small tail, clean sans-serif black text, flawless Russian. In the bubble's lower right corner there is a tiny gray time in HH:MM format followed by two tiny gray check marks. Soft shadow, the bubble sits on top of the photos.
+
+${player}=== PLACEMENT OF DETAILS AND CHAT BUBBLE ===
+${'{{placement}}'}
+The detail frames and the bubble never cover faces.
+
+=== NO OTHER ELEMENTS ===
+No flowers, no petals, no peonies, no plants and no other decorations in the corners. ${noOther}
+
+=== SUBTLE ACTING & CONTINUITY ===
+Subtle cinematic micro-expressions: soft half-smile, lingering gaze, parted lips, tense jaw. No exaggerated wide grins and no stiff model poker-faces.
+Strict continuity: clothing, hairstyles and accessories (like glasses) stay 100% consistent across all photos. Correct two-arm human anatomy.
+Action clarity: strictly respect subject vs. object (who is touching or feeding whom).
+
+=== CAMERA & GRADE ===
+Natural window or practical light, soft contrast, gentle film grain, realistic skin with visible texture.`;
+}
+
+function buildStoryCollageInstruction(withTrack) {
+    const copyList = withTrack
+        ? 'the opening paragraph, the TWO DETAIL FRAMES, DOODLES, DIVIDER, CHAT BUBBLE, MUSIC PLAYER, PLACEMENT, NO OTHER ELEMENTS and CAMERA & GRADE sections'
+        : 'the opening paragraph, the TWO DETAIL FRAMES, DOODLES, DIVIDER, CHAT BUBBLE, PLACEMENT, NO OTHER ELEMENTS and CAMERA & GRADE sections';
+    const trackLines = withTrack
+        ? `\n- TRACK: a real, existing song that fits the mood of the scene. Write the title and the artist exactly as they are officially written. Do not quote any lyrics. If you are not sure that the song is real, pick another one that you know for certain.`
+        : '';
+    const endLines = withTrack
+        ? `Chat bubble text (Russian): реплика
+Chat bubble time: HH:MM
+Track: Title - Artist`
+        : `Chat bubble text (Russian): реплика
+Chat bubble time: HH:MM`;
+    return `You write ONE image prompt for nano banana (an image model) that turns the POST below into a vertical story collage: two large photos, two small detail photos, a divider and a chat bubble${withTrack ? ' with a music player' : ''}.
+
+OUTPUT FORMAT (strict): only the prompt itself, in English, except the Russian chat bubble text. No preamble, no roleplay text, no HTML, no markdown, no explanation.
+
+SOURCES:
+- The POST is the scene to draw. The USER LAST MESSAGE is context only.
+- Character appearance comes from the CHARACTER CARD, the USER PERSONA and the FIXED APPEARANCE notes. FIXED APPEARANCE wins over the card when they conflict.
+- PREVIOUS PROMPT, if given, is a continuity reference only: follow the note attached to it.
+- USER WISH, if given, has the highest priority for framing, poses and expressions.
+
+HOW TO WRITE THE PROMPT:
+- Follow the COLLAGE RULES below. Copy these parts into the prompt word for word: ${copyList}.
+- Name every character by their exact name. Describe each one's appearance once, before the panels: sex, adult age, species, build, skin tone, face, hair color and style, eye color, distinctive features, tattoos, current clothing. Describe non-human anatomy exactly (animal ears, tails, horns).
+- Then describe Top panel, Bottom panel, Detail 1 and Detail 2, each on its own line: shot type, who or what is in it, where, the action and physical contact (who touches whom, with what), gaze direction, expression. Use names, not pronouns.
+- Use only what the post and the cards support. Never invent events, characters or important objects.
+- Romantic and intimate scenes are allowed but stay non-explicit: if the post becomes sexually explicit, show the last clearly non-explicit moment, described in neutral physical terms.
+- Keep the whole prompt under 500 words.
+
+THE CHAT BUBBLE AND THE TIME (CRITICAL):
+- CHAT BUBBLE TEXT: one short line that a character actually says aloud in the POST, copied verbatim in its original Russian, under 9 words, a complete sentence or a self-contained excerpt. No quotation marks, no dashes at the start, no character names, no narration. If nobody speaks, use the most striking short thought.
+- TIME: HH:MM in 24-hour format. If the POST states a clock time, use it. Otherwise choose a plausible time that matches the time of day in the scene (morning, daytime, evening, night).${trackLines}
+Put these lines at the end of the prompt, each on its own line, exactly in this form:
+${endLines}
+
+COLLAGE RULES:
+
+${buildStoryCollageRules(withTrack)}`;
+}
+
+const STORY_COLLAGE_TRACK_INSTRUCTION = buildStoryCollageInstruction(true);
+const STORY_COLLAGE_PLAIN_INSTRUCTION = buildStoryCollageInstruction(false);
+
 const APPEARANCE_INSTRUCTION = `You write a short FIXED APPEARANCE note for an image model.
 
 Using only the CHARACTER CARD and USER PERSONA below, describe the permanent physical appearance of the character named in TARGET in plain English, 2-4 sentences: sex, adult age, species, build and height, skin tone, face, hair color, length and style, eye color, and distinctive traits (scars, tattoos, piercings, horns, animal ears, tail, fins). Describe non-human anatomy exactly.
@@ -212,11 +341,11 @@ All characters are fictional adults.`;
 
 // Версия встроенных шаблонов. Растёт, когда меняется текст встроенных:
 // у тебя настройки уже сохранены, и без этого остался бы старый текст.
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
 // Встроенные, чей текст переписывается при обновлении. Остальные только
 // добавляются, если их нет: твои правки в них не трогаются.
-const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid'];
+const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid', 'story-collage-track', 'story-collage-plain'];
 
 // Встроенные шаблоны прошлых версий, которые убираются при обновлении.
 const RETIRED_BUILTIN_IDS = [];
@@ -275,6 +404,13 @@ const defaultSettings = Object.freeze({
     // Рандом раскладок панелей — основа шаблона, поэтому включён.
     randomLayout: true,
     layouts: DEFAULT_LAYOUTS,
+    // Коллаж-сторис: рандомные списки разделителей, расстановки и плееров.
+    randomDividers: true,
+    dividers: DEFAULT_DIVIDERS,
+    randomPlacements: true,
+    placements: DEFAULT_PLACEMENTS,
+    randomPlayers: true,
+    players: DEFAULT_PLAYERS,
 
     // Картинки, дорисованные после ухода из чата: ждут возвращения в него.
     // { chatId, key, messageId, image }
@@ -287,6 +423,8 @@ const defaultSettings = Object.freeze({
         { id: 'cinema-collage', name: 'Кино-коллаж (Ektachrome)', builtIn: true, instruction: CINEMA_COLLAGE_INSTRUCTION },
         // aspectLock: соотношение шаблона, сильнее общей настройки «Соотношение сторон».
         { id: 'cinestill-candid', name: 'Скрытая камера (CineStill)', builtIn: true, aspectLock: '3:4', instruction: CINESTILL_INSTRUCTION },
+        { id: 'story-collage-track', name: 'Коллаж-сторис (с треком)', builtIn: true, aspectLock: '2:3', instruction: STORY_COLLAGE_TRACK_INSTRUCTION },
+        { id: 'story-collage-plain', name: 'Коллаж-сторис (без трека)', builtIn: true, aspectLock: '2:3', instruction: STORY_COLLAGE_PLAIN_INSTRUCTION },
     ],
 });
 
@@ -313,6 +451,8 @@ const state = {
     editTarget: null,
     // Номер прошлой раскладки: две одинаковые подряд не выпадают.
     lastLayoutIdx: -1,
+    // Номера прошлых выборов в рандомных списках коллажа-сторис.
+    lastPick: { divider: -1, placement: -1, player: -1 },
     // Модели, которые отдал провайдер по кнопке 🔄: { naistera: [...], local: [...] }.
     catalogs: { naistera: [], local: [] },
     // Gemini-compatible прокся отвечает только под /compatible — запоминаем после 404.
@@ -358,6 +498,9 @@ function getSettings() {
     if (!ASPECT_RATIOS.includes(settings.aspectRatio)) settings.aspectRatio = defaultSettings.aspectRatio;
     if (!IMAGE_SIZES.includes(settings.imageSize)) settings.imageSize = defaultSettings.imageSize;
     if (typeof settings.layouts !== 'string') settings.layouts = DEFAULT_LAYOUTS;
+    if (typeof settings.dividers !== 'string') settings.dividers = DEFAULT_DIVIDERS;
+    if (typeof settings.placements !== 'string') settings.placements = DEFAULT_PLACEMENTS;
+    if (typeof settings.players !== 'string') settings.players = DEFAULT_PLAYERS;
     // Стили вернулись в 0.3 (в 0.1 были, в 0.2 убраны).
     if (!Array.isArray(settings.styles)) settings.styles = [];
     if (typeof settings.activeStyleId !== 'string') settings.activeStyleId = '';
@@ -754,7 +897,7 @@ Follow it even if the POST suggests otherwise. It never overrides character appe
 // ─── Раскладки ───────────────────────────────────────────────────────────
 
 /** «Название | текст» по строкам → [{ name, text }]. Без «|» вся строка — текст. */
-function parseLayouts(raw) {
+function parseLayouts(raw, fallbackName = 'Раскладка') {
     return String(raw || '')
         .split('\n')
         .map(line => line.trim())
@@ -763,7 +906,7 @@ function parseLayouts(raw) {
             const bar = line.indexOf('|');
             const name = bar > 0 ? line.slice(0, bar).trim() : '';
             const text = (bar > 0 ? line.slice(bar + 1) : line).trim();
-            return text ? { name: name || `Раскладка ${i + 1}`, text } : null;
+            return text ? { name: name || `${fallbackName} ${i + 1}`, text } : null;
         })
         .filter(Boolean);
 }
@@ -780,6 +923,47 @@ function pickLayout() {
     state.lastLayoutIdx = idx;
     return layouts[idx];
 }
+
+// ─── Рандомные списки коллажа-сторис ─────────────────────────────────────
+const RANDOM_SLOTS = {
+    divider: {
+        list: 'dividers', flag: 'randomDividers', defaults: DEFAULT_DIVIDERS, free: FREE_DIVIDER_TEXT,
+        fallbackName: 'Разделитель', title: 'Разделители',
+        label: '🎲 Рандомный разделитель', reset: 'Вернуть встроенные разделители',
+        resetAsk: 'Вернуть встроенные разделители? Твои правки в списке пропадут.',
+        empty: 'Список разделителей пуст — модель будет выбирать сама',
+    },
+    placement: {
+        list: 'placements', flag: 'randomPlacements', defaults: DEFAULT_PLACEMENTS, free: FREE_PLACEMENT_TEXT,
+        fallbackName: 'Расстановка', title: 'Расстановка',
+        label: '🎲 Рандомная расстановка (детальки и пузырь)', reset: 'Вернуть встроенную расстановку',
+        resetAsk: 'Вернуть встроенную расстановку? Твои правки в списке пропадут.',
+        empty: 'Список расстановок пуст — модель будет выбирать сама',
+    },
+    player: {
+        list: 'players', flag: 'randomPlayers', defaults: DEFAULT_PLAYERS, free: FREE_PLAYER_TEXT,
+        fallbackName: 'Плеер', title: 'Плееры',
+        label: '🎲 Рандомный плеер', reset: 'Вернуть встроенные плееры',
+        resetAsk: 'Вернуть встроенные плееры? Твои правки в списке пропадут.',
+        empty: 'Список плееров пуст — модель будет выбирать сама',
+    },
+};
+
+/** Случайный пункт списка, не тот же, что в прошлый раз. null — рандом выключен или список пуст. */
+function pickSlot(slot) {
+    const cfg = RANDOM_SLOTS[slot];
+    const settings = getSettings();
+    if (!settings[cfg.flag]) return null;
+    const items = parseLayouts(settings[cfg.list], cfg.fallbackName);
+    if (!items.length) return null;
+    let pool = items.map((_, i) => i);
+    if (pool.length > 1) pool = pool.filter(i => i !== state.lastPick[slot]);
+    const idx = pool[Math.floor(Math.random() * pool.length)];
+    state.lastPick[slot] = idx;
+    return items[idx];
+}
+
+const slotMacroRe = (slot) => new RegExp(`\\{\\{${slot}\\}\\}`, 'gi');
 
 const LAYOUT_MACRO_RE = /\{\{layout\}\}/gi;
 
@@ -807,9 +991,13 @@ function buildNamesRule() {
 }
 
 /** {{layout}} подставляем до макросов таверны: незнакомые макросы новая таверна может вырезать. */
-function buildInstruction(template, layout) {
+function buildInstruction(template, layout, picks = {}) {
     const layoutText = layout ? layout.text : FREE_LAYOUT_TEXT;
-    return substitute(String(template || '').replace(LAYOUT_MACRO_RE, () => layoutText));
+    let text = String(template || '').replace(LAYOUT_MACRO_RE, () => layoutText);
+    for (const [slot, cfg] of Object.entries(RANDOM_SLOTS)) {
+        text = text.replace(slotMacroRe(slot), () => (picks[slot] ? picks[slot].text : cfg.free));
+    }
+    return substitute(text);
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -1102,6 +1290,12 @@ async function runPrompt(messageId, { wish = '' } = {}) {
     const preset = getActivePreset();
     const template = String(preset?.instruction || '');
     const layout = /\{\{layout\}\}/i.test(template) ? pickLayout() : null;
+    // Разделитель, расстановка, плеер: выбираем только то, что есть в шаблоне.
+    const picks = {};
+    for (const slot of Object.keys(RANDOM_SLOTS)) {
+        if (slotMacroRe(slot).test(template)) picks[slot] = pickSlot(slot);
+    }
+    const variantName = Object.values(picks).filter(Boolean).map(p => p.name).join(' · ');
     // Во время ручной правки окно не перескакивает на новый пост.
     if (!state.editing) state.viewMessageId = messageId;
     await writeSwipeData(target, { status: 'prompting', startedAt: Date.now(), error: null });
@@ -1110,9 +1304,9 @@ async function runPrompt(messageId, { wish = '' } = {}) {
     let raw = '';
     let failure = null;
     try {
-        const instruction = `${buildInstruction(template, layout)}\n\n${buildNamesRule()}`;
+        const instruction = `${buildInstruction(template, layout, picks)}\n\n${buildNamesRule()}`;
         const contextText = buildPromptContext(messageId, wish);
-        reelLog('INFO', `#${messageId}: запрос, шаблон «${preset?.name}», раскладка «${layout?.name || 'на выбор'}»`, { instruction, contextText });
+        reelLog('INFO', `#${messageId}: запрос, шаблон «${preset?.name}», раскладка «${layout?.name || 'на выбор'}»${variantName ? `, рандом: ${variantName}` : ''}`, { instruction, contextText });
         raw = await requestModel(instruction, contextText, job.controller.signal);
     } catch (error) {
         failure = error;
@@ -1149,6 +1343,7 @@ async function runPrompt(messageId, { wish = '' } = {}) {
         prompt,
         presetName: preset?.name || '',
         layoutName: layout?.name || '',
+        variantName,
         aspectLock: ASPECT_RATIOS.includes(preset?.aspectLock) ? preset.aspectLock : '',
         promptAt: Date.now(),
         wish,
@@ -2371,6 +2566,7 @@ function renderMainView() {
 
     const meta = [];
     if (hasPrompt && data.layoutName) meta.push(`раскладка: ${data.layoutName}`);
+    if (hasPrompt && data.variantName) meta.push(`рандом: ${data.variantName}`);
     if (hasPrompt && data.presetName) meta.push(`шаблон: ${data.presetName}`);
     if (hasPrompt && data.edited) meta.push('правлено вручную');
     if (hasPrompt && data.wish) meta.push(`пожелание: ${data.wish}`);
@@ -3024,6 +3220,31 @@ function watchQuickReplyBar() {
     attach();
 }
 
+/** Блок настроек рандомных списков коллажа-сторис. */
+function buildStoryRandomHtml(settings) {
+    const blocks = Object.entries(RANDOM_SLOTS).map(([slot, cfg]) => `
+                    <label class="checkbox_label reel-section">
+                        <input type="checkbox" id="reel_random_${slot}" ${settings[cfg.flag] ? 'checked' : ''}>
+                        <span>${cfg.label}</span>
+                    </label>
+                    <textarea id="reel_list_${slot}" class="text_pole reel-jb-text reel-section" rows="6" spellcheck="false">${escapeHtml(settings[cfg.list])}</textarea>
+                    <div class="menu_button menu_button_icon" id="reel_reset_${slot}" style="margin-top: 6px;">
+                        <i class="fa-solid fa-rotate-left"></i><span>${cfg.reset}</span>
+                    </div>`).join('\n');
+    return `
+                    <div class="reel-cat">
+                        <button type="button" class="reel-cat-head" aria-expanded="false">
+                            <span><i class="fa-solid fa-shuffle fa-fw"></i> Коллаж-сторис: рандом</span>
+                            <i class="fa-solid fa-chevron-down reel-cat-chevron"></i>
+                        </button>
+                        <div class="reel-cat-body" hidden>
+                    <div class="reel-hint">Для шаблонов «Коллаж-сторис». Одна строка — один вариант: «Название | текст на английском». Два одинаковых подряд не выпадают.</div>
+${blocks}
+                        </div>
+                    </div>
+`;
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // Менеджер шаблонов (портировано из Сториборда)
 // ═══════════════════════════════════════════════════════════════════════
@@ -3523,6 +3744,7 @@ function buildSettingsPanel() {
                     </div>
                         </div>
                     </div>
+${buildStoryRandomHtml(settings)}
 
                     <div class="reel-cat">
                         <button type="button" class="reel-cat-head" aria-expanded="false">
@@ -3727,6 +3949,31 @@ function buildSettingsPanel() {
         state.lastLayoutIdx = -1;
         saveSettings();
     });
+
+    for (const [slot, cfg] of Object.entries(RANDOM_SLOTS)) {
+        const flagEl = document.getElementById(`reel_random_${slot}`);
+        const listEl = document.getElementById(`reel_list_${slot}`);
+        flagEl.addEventListener('change', (e) => {
+            getSettings()[cfg.flag] = !!e.target.checked;
+            saveSettings();
+        });
+        listEl.addEventListener('change', (e) => {
+            getSettings()[cfg.list] = String(e.target.value || '');
+            saveSettings();
+            if (!parseLayouts(getSettings()[cfg.list], cfg.fallbackName).length) {
+                toastr.warning(cfg.empty, TOAST_TITLE, { timeOut: 3500 });
+            }
+        });
+        document.getElementById(`reel_reset_${slot}`).addEventListener('click', async () => {
+            const context = getContext();
+            const answer = await context.callGenericPopup(cfg.resetAsk, context.POPUP_TYPE.CONFIRM);
+            if (answer !== context.POPUP_RESULT.AFFIRMATIVE) return;
+            getSettings()[cfg.list] = cfg.defaults;
+            listEl.value = cfg.defaults;
+            state.lastPick[slot] = -1;
+            saveSettings();
+        });
+    }
 
     document.getElementById('reel_style_add').addEventListener('click', () => {
         const style = { id: newStyleId(), name: 'Новый стиль', tags: '' };
