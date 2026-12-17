@@ -440,6 +440,70 @@ ${buildScrapbookRules(withTrack)}`;
 const SCRAPBOOK_TRACK_INSTRUCTION = buildScrapbookInstruction(true);
 const SCRAPBOOK_PLAIN_INSTRUCTION = buildScrapbookInstruction(false);
 
+// ═══════════════════════════════════════════════════════════════════════
+// Кино-кадр с вставками: один большой кадр + две вставки справа + русская реплика
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Хронология, массовка, актёрская игра и строка про плёнку взяты из
+// «Кинематографичного коллажа» (COLLAGE_RULES). Субтитр — по-русски.
+// Плёнка, зерно и пыль — только в тексте промпта, кодом ничего не накладывается.
+
+const CINE_FRAME_RULES = `FULL-BLEED CINEMATIC FRAME WITH TWO INSERTS: aesthetic, 35mm Kodak Ektachrome film, vertical 2:3 canvas. One big photograph fills 100% of the canvas edge to edge, with ZERO white space and no borders, and two small flat insert photos lie on top of it. All characters are real living adults with natural proportions and clear skin.
+
+=== FULL-MESSAGE CHRONOLOGY (DO NOT ONLY DRAW THE ENDING) ===
+Read the WHOLE post from the first paragraph to the last. Never focus solely on the final lines.
+Big frame (MAIN MOMENT): the key action or the most important moment of the post, with the main characters together in their environment, in a medium or medium-wide shot.
+Insert 1 and Insert 2 show OTHER beats of the post (a detail from the beginning, the middle or the end) and never repeat the big frame.
+
+=== BIG FRAME ===
+The characters stand in the left and center part of the frame. The right column of the canvas (about 45% of the width, from top to bottom) is reserved for the two inserts, so no face and no key action sits there: it shows only environment.
+
+=== TWO INSERTS ===
+Exactly TWO inserts: flat rectangular photographs with sharp square corners, NO borders, NO white frames, NO tape, NO rotation, NO drop shadows. They form a column along the right edge of the canvas, about 3% away from the right edge: the first one near the top (about 4% below the top edge), the second one lower down, with a clear gap between them. Each insert is about 40% of the canvas width, in portrait orientation (roughly 3:4), and they slightly overlap the big frame. They never cover a face in the big frame. They show tight close-ups that are NOT repeated in the big frame: usually a face, an eye or a reaction in one insert, and a detail of hands, an object or clothing in the other. The two inserts are different from each other. No text and no letters inside the inserts.
+
+=== SUBTLE ACTING & CONTINUITY ===
+Subtle cinematic micro-expressions: soft half-smile, intense lingering gaze, parted lips, tense jaw. (Avoid exaggerated wide-open grins or stiff model poker-faces).
+Strict continuity: Keep clothing, hairstyles, and accessories (like glasses) 100% consistent across the big frame and both inserts. Correct two-arm human anatomy.
+Action clarity: Strictly respect subject vs. object (who is touching/feeding whom).
+
+=== BACKGROUND EXTRAS (NO NPC LOOK) ===
+Background crowd is natural and uneven: irregular spacing, clusters and gaps, different heights and body angles. No symmetrical placement, no rows, no identical poses.
+No extra looks at the camera. Their gazes go in different directions.
+Extras are partially occluded by railings, columns, banisters or the main characters' bodies, so no one is shown fully frontal and fully visible.
+Candid documentary feel, as if real people were caught mid-moment, not posed.
+
+=== CINEMATIC SUBTITLE & FILM LOOK ===
+Subtitle: At the bottom of the canvas, centered, render ONLY the Russian subtitle text given below, in 1 to 2 lines, in an upright clean sans-serif font, warm golden-cream color (#F5E3B0) with a soft dark shadow and a thin dark outline, like a movie subtitle. No quotation marks, no guillemets. The subtitle never covers a face. No other text anywhere in the image: no track names, no titles, no captions, no watermarks.
+Camera & Grade: Shot on 35mm Kodak Ektachrome 100D, Panavision anamorphic lenses. Zero eye contact with camera. Warm golden-amber skin tones, soft halation around lights, deep velvety blacks with cool cyan-green shadow undertones, fine film grain, a few tiny white dust specks and hair-thin scratches like on a scanned film frame.`;
+
+const CINE_FRAME_INSTRUCTION = `You write ONE image prompt for nano banana (an image model) that turns the POST below into a cinematic frame with two small inserts and a movie subtitle.
+
+OUTPUT FORMAT (strict): only the prompt itself, in English, except the Russian subtitle text. No preamble, no roleplay text, no HTML, no markdown, no explanation.
+
+SOURCES:
+- The POST is the scene to draw. The USER LAST MESSAGE is context only.
+- Character appearance comes from the CHARACTER CARD, the USER PERSONA and the FIXED APPEARANCE notes. FIXED APPEARANCE wins over the card when they conflict.
+- PREVIOUS PROMPT, if given, is a continuity reference only: follow the note attached to it.
+- USER WISH, if given, has the highest priority for framing, poses and expressions.
+
+HOW TO WRITE THE PROMPT:
+- Follow the FRAME RULES below. Copy the opening line and the FULL-MESSAGE CHRONOLOGY, BIG FRAME, TWO INSERTS, SUBTLE ACTING & CONTINUITY, CINEMATIC SUBTITLE & FILM LOOK sections into the prompt word for word, each section COMPLETELY: the heading together with its whole text. Never leave a heading without its text and never shorten a section. Copy BACKGROUND EXTRAS too, but only if the scene has other people.
+- Name every character by their exact name. Describe each one's appearance once, before the frames: sex, adult age, species, build, skin tone, face, hair color and style, eye color, distinctive features, tattoos, current clothing. Describe non-human anatomy exactly (animal ears, tails, horns).
+- Then describe Big frame, Insert 1 and Insert 2, each on its own line: shot type, who or what is in it, where, the action and physical contact (who touches whom, with what), gaze direction, expression. Use names, not pronouns.
+- Use only what the post and the cards support. Never invent events, characters or important objects.
+- Romantic and intimate scenes are allowed but stay non-explicit: if the post becomes sexually explicit, show the last clearly non-explicit moment, described in neutral physical terms.
+- Keep the whole prompt under 500 words.
+
+SUBTITLE (CRITICAL):
+- Pick ONE short line that a character actually says aloud in the POST. If nobody speaks, pick the most striking short thought.
+- Copy it verbatim in its original Russian, no translation. Only the spoken words themselves: no "he said", no character names, no narration, no stage directions, no dashes at the start. A complete sentence or a self-contained excerpt, under 9 words.
+- Put it in the prompt on its own line, exactly in this form: Subtitle text: "the line"
+- The quotation marks in that line are only a wrapper for the extension. The subtitle itself is drawn on the image without any quotation marks.
+
+FRAME RULES:
+
+${CINE_FRAME_RULES}`;
+
 const APPEARANCE_INSTRUCTION = `You write a short FIXED APPEARANCE note for an image model.
 
 Using only the CHARACTER CARD and USER PERSONA below, describe the permanent physical appearance of the character named in TARGET in plain English, 2-4 sentences: sex, adult age, species, build and height, skin tone, face, hair color, length and style, eye color, and distinctive traits (scars, tattoos, piercings, horns, animal ears, tail, fins). Describe non-human anatomy exactly.
@@ -461,11 +525,11 @@ All characters are fictional adults.`;
 
 // Версия встроенных шаблонов. Растёт, когда меняется текст встроенных:
 // у тебя настройки уже сохранены, и без этого остался бы старый текст.
-const SEED_VERSION = 6;
+const SEED_VERSION = 7;
 
 // Встроенные, чей текст переписывается при обновлении. Остальные только
 // добавляются, если их нет: твои правки в них не трогаются.
-const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid', 'story-collage-track', 'story-collage-plain', 'scrapbook-track', 'scrapbook-plain'];
+const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid', 'story-collage-track', 'story-collage-plain', 'scrapbook-track', 'scrapbook-plain', 'cine-frame-inserts'];
 
 // Встроенные шаблоны прошлых версий, которые убираются при обновлении.
 const RETIRED_BUILTIN_IDS = [];
@@ -547,6 +611,7 @@ const defaultSettings = Object.freeze({
         { id: 'story-collage-plain', name: 'Коллаж-сторис (без трека)', builtIn: true, aspectLock: '2:3', instruction: STORY_COLLAGE_PLAIN_INSTRUCTION },
         { id: 'scrapbook-track', name: 'Скрапбук (с треком)', builtIn: true, aspectLock: '2:3', instruction: SCRAPBOOK_TRACK_INSTRUCTION },
         { id: 'scrapbook-plain', name: 'Скрапбук (без трека)', builtIn: true, aspectLock: '2:3', instruction: SCRAPBOOK_PLAIN_INSTRUCTION },
+        { id: 'cine-frame-inserts', name: 'Кино-кадр с вставками', builtIn: true, aspectLock: '2:3', instruction: CINE_FRAME_INSTRUCTION },
     ],
 });
 
