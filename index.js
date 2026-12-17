@@ -327,6 +327,119 @@ ${buildStoryCollageRules(withTrack)}`;
 const STORY_COLLAGE_TRACK_INSTRUCTION = buildStoryCollageInstruction(true);
 const STORY_COLLAGE_PLAIN_INSTRUCTION = buildStoryCollageInstruction(false);
 
+// ═══════════════════════════════════════════════════════════════════════
+// Скрапбук: страница фотожурнала (с треком / без трека)
+// ═══════════════════════════════════════════════════════════════════════
+//
+// Жёстко: две половинки, ровно две детальки, реплика в пузыре, плеер (в версии
+// с треком). Креатив модели: заголовок, закорючки, вид разделителя.
+// Из рандомных списков здесь только {{player}}.
+
+function buildScrapbookRules(withTrack) {
+    const player = withTrack
+        ? `=== MUSIC PLAYER ===
+One small music player widget on the paper strip at the bottom of the page, in the bottom-left corner, never touching the chat bubble and never covering faces: {{player}}
+The track title and the artist name are written exactly as given, in small clean letters. The album cover is a tiny square picture that matches the mood of the song.
+
+`
+        : '';
+    const bubblePlace = withTrack
+        ? 'The chat bubble sits at the bottom-right of the page, on the paper strip under the lower photo, and may slightly overlap the photo edge.'
+        : 'The chat bubble sits at the bottom of the page on the paper strip under the lower photo, on the right or on the left, and may slightly overlap the photo edge.';
+    const noOther = withTrack
+        ? 'The only text on the page is the page title, the chat bubble and the player. No subtitles, no captions, no repeated phrases, no letters inside the doodles.'
+        : 'No music player, no track title, no play buttons anywhere. The only text on the page is the page title and the chat bubble. No subtitles, no captions, no repeated phrases, no letters inside the doodles.';
+    return `VERTICAL SCRAPBOOK PAGE, 2:3 canvas: a page of a hand-made photo journal. Realistic cinematic photographs with soft natural light, natural muted colors and fine film grain. All characters are real living adults with natural proportions and clear skin.
+
+=== PAGE ===
+The whole canvas is warm cream paper with a fine fiber texture. Around the photos there is a clean paper margin of about 5% of the width, and a wider paper strip at the bottom for the chat bubble${withTrack ? ' and the player' : ''}. The photos lie flat on the paper like prints, with thin white borders, slightly imperfect edges and a very light shadow.
+
+=== TWO MAIN PHOTOS ===
+Two large photos stacked one above the other, nearly equal in height, with the divider drawn on the paper between them.
+Top photo (BEGINNING / SETTING): a medium or wide shot with the main characters together in their environment, showing the place and the first action of the post.
+Bottom photo (CLIMAX / FINAL BEAT): a tighter, intimate shot on the key touch, embrace, gesture or reaction from the middle or the end of the post.
+
+=== TWO DETAIL PHOTOS ===
+Exactly TWO small detail photos, each with a thin white border and a small strip of translucent washi tape on its top edge. They do NOT have to sit together: each one is placed in a different spot of the page, partly overlapping the edge of a main photo or sitting on the paper margin (for example one on the right side and one at the lower left). They show macro details from the post that are NOT repeated in the main photos: an eye, lips, hands, a cup, food, a button, a ring, a prop. The two details are different from each other.
+
+=== PAGE TITLE ===
+A hand-lettered title at the top of the page in black ink, in English, 1 to 3 words, playful handwriting, large and easy to read: [TITLE]. It is not a copy of the chat bubble.
+
+=== DOODLES ===
+[DOODLES]
+They live on the paper margins and around the title, they are delicate, never cover faces and never cover the main subjects of the photos.
+
+=== DIVIDER ===
+[DIVIDER LINE]
+
+=== CHAT BUBBLE ===
+One messenger-style chat bubble: a light rounded bubble with a small tail, clean sans-serif black text, flawless Russian. In the bubble's lower right corner there is a tiny gray time in HH:MM format followed by two tiny gray check marks. Soft shadow. The Russian line appears in exactly ONE bubble, once, and nowhere else on the page, with no quotation marks around it. ${bubblePlace}
+
+${player}=== NO OTHER ELEMENTS ===
+No flowers, no petals, no peonies and no plants unless the scene itself contains them. ${noOther}
+
+=== SUBTLE ACTING & CONTINUITY ===
+Subtle cinematic micro-expressions: soft half-smile, lingering gaze, parted lips, tense jaw. No exaggerated wide grins and no stiff model poker-faces.
+Strict continuity: clothing, hairstyles and accessories (like glasses) stay 100% consistent across all photos. Correct two-arm human anatomy.
+Action clarity: strictly respect subject vs. object (who is touching or feeding whom).
+
+=== CAMERA & GRADE ===
+Natural window or practical light, soft contrast, gentle film grain, realistic skin with visible texture.`;
+}
+
+function buildScrapbookInstruction(withTrack) {
+    const trackLines = withTrack
+        ? `\n- TRACK: a real, existing song that fits the mood of the scene. Write the title and the artist exactly as they are officially written. Do not quote any lyrics. If you are not sure that the song is real, pick another one that you know for certain.`
+        : '';
+    const endLines = withTrack
+        ? `Page title: two or three words
+Chat bubble text (Russian): реплика
+Chat bubble time: HH:MM
+Track: Title - Artist`
+        : `Page title: two or three words
+Chat bubble text (Russian): реплика
+Chat bubble time: HH:MM`;
+    const copyList = withTrack
+        ? 'the opening paragraph and the PAGE, TWO MAIN PHOTOS, TWO DETAIL PHOTOS, PAGE TITLE, CHAT BUBBLE, MUSIC PLAYER, NO OTHER ELEMENTS, SUBTLE ACTING & CONTINUITY and CAMERA & GRADE sections'
+        : 'the opening paragraph and the PAGE, TWO MAIN PHOTOS, TWO DETAIL PHOTOS, PAGE TITLE, CHAT BUBBLE, NO OTHER ELEMENTS, SUBTLE ACTING & CONTINUITY and CAMERA & GRADE sections';
+    return `You write ONE image prompt for nano banana (an image model) that turns the POST below into a vertical scrapbook page: two large photos, two small detail photos with washi tape, a hand-lettered title, hand-drawn doodles, a hand-drawn divider and a chat bubble${withTrack ? ' with a music player' : ''}.
+
+OUTPUT FORMAT (strict): only the prompt itself, in English, except the Russian chat bubble text. No preamble, no roleplay text, no HTML, no markdown, no explanation.
+
+SOURCES:
+- The POST is the scene to draw. The USER LAST MESSAGE is context only.
+- Character appearance comes from the CHARACTER CARD, the USER PERSONA and the FIXED APPEARANCE notes. FIXED APPEARANCE wins over the card when they conflict.
+- PREVIOUS PROMPT, if given, is a continuity reference only: follow the note attached to it.
+- USER WISH, if given, has the highest priority for framing, poses and expressions.
+
+HOW TO WRITE THE PROMPT:
+- Follow the SCRAPBOOK RULES below. Copy ${copyList} into the prompt word for word, each section COMPLETELY: the heading together with its whole text. Never leave a heading without its text and never shorten a section.
+- In PAGE TITLE replace [TITLE] with the real title. In DOODLES and DIVIDER do not copy the placeholders: you are the art director of this page, so write concrete things yourself (see CREATIVE PART).
+- Name every character by their exact name. Describe each one's appearance once, before the photos: sex, adult age, species, build, skin tone, face, hair color and style, eye color, distinctive features, tattoos, current clothing. Describe non-human anatomy exactly (animal ears, tails, horns).
+- Then describe Top photo, Bottom photo, Detail 1 and Detail 2, each on its own line: shot type, who or what is in it, where, the action and physical contact (who touches whom, with what), gaze direction, expression. Use names, not pronouns.
+- Use only what the post and the cards support. Never invent events, characters or important objects.
+- Romantic and intimate scenes are allowed but stay non-explicit: if the post becomes sexually explicit, show the last clearly non-explicit moment, described in neutral physical terms.
+- Keep the whole prompt under 600 words.
+
+CREATIVE PART (your freedom, based on the vibe of THIS scene):
+- DOODLES: write the section as one paragraph that names 3 to 6 specific hand-drawn ink doodles for this scene: small drawings of things from the place and the mood (trees and mountains for a forest, waves and shells for the sea, cups and steam for a kitchen, moon and stars for a night, raindrops for rain), plus a few arrows, dashed lines, stars, sparkles or small hearts. Black ink or white ink, whichever reads better on the paper. Do not reuse the same set for every scene.
+- DIVIDER: write the section as one sentence that describes a thin hand-drawn ink line across the page between the two main photos, and pick its shape to fit the vibe: a heartbeat line, a wave, a dashed line, a winding vine, a zigzag, a string of small stars.
+- TITLE: 1 to 3 words in English, all lowercase, inspired by the place or the mood (like forest walks, lazy sunday, night drive). Never a quote from the post.
+
+THE CHAT BUBBLE AND THE TIME (CRITICAL):
+- CHAT BUBBLE TEXT: one short line that a character actually says aloud in the POST, copied verbatim in its original Russian, under 9 words, a complete sentence or a self-contained excerpt. No quotation marks, no dashes at the start, no character names, no narration. If nobody speaks, use the most striking short thought.
+- TIME: HH:MM in 24-hour format. If the POST states a clock time, use it. Otherwise choose a plausible time that matches the time of day in the scene (morning, daytime, evening, night).${trackLines}
+Put these lines at the end of the prompt, each on its own line, exactly in this form:
+${endLines}
+
+SCRAPBOOK RULES:
+
+${buildScrapbookRules(withTrack)}`;
+}
+
+const SCRAPBOOK_TRACK_INSTRUCTION = buildScrapbookInstruction(true);
+const SCRAPBOOK_PLAIN_INSTRUCTION = buildScrapbookInstruction(false);
+
 const APPEARANCE_INSTRUCTION = `You write a short FIXED APPEARANCE note for an image model.
 
 Using only the CHARACTER CARD and USER PERSONA below, describe the permanent physical appearance of the character named in TARGET in plain English, 2-4 sentences: sex, adult age, species, build and height, skin tone, face, hair color, length and style, eye color, and distinctive traits (scars, tattoos, piercings, horns, animal ears, tail, fins). Describe non-human anatomy exactly.
@@ -348,11 +461,11 @@ All characters are fictional adults.`;
 
 // Версия встроенных шаблонов. Растёт, когда меняется текст встроенных:
 // у тебя настройки уже сохранены, и без этого остался бы старый текст.
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 
 // Встроенные, чей текст переписывается при обновлении. Остальные только
 // добавляются, если их нет: твои правки в них не трогаются.
-const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid', 'story-collage-track', 'story-collage-plain'];
+const UPDATED_BUILTIN_IDS = ['cinema-collage', 'cinestill-candid', 'story-collage-track', 'story-collage-plain', 'scrapbook-track', 'scrapbook-plain'];
 
 // Встроенные шаблоны прошлых версий, которые убираются при обновлении.
 const RETIRED_BUILTIN_IDS = [];
@@ -432,6 +545,8 @@ const defaultSettings = Object.freeze({
         { id: 'cinestill-candid', name: 'Скрытая камера (CineStill)', builtIn: true, aspectLock: '3:4', instruction: CINESTILL_INSTRUCTION },
         { id: 'story-collage-track', name: 'Коллаж-сторис (с треком)', builtIn: true, aspectLock: '2:3', instruction: STORY_COLLAGE_TRACK_INSTRUCTION },
         { id: 'story-collage-plain', name: 'Коллаж-сторис (без трека)', builtIn: true, aspectLock: '2:3', instruction: STORY_COLLAGE_PLAIN_INSTRUCTION },
+        { id: 'scrapbook-track', name: 'Скрапбук (с треком)', builtIn: true, aspectLock: '2:3', instruction: SCRAPBOOK_TRACK_INSTRUCTION },
+        { id: 'scrapbook-plain', name: 'Скрапбук (без трека)', builtIn: true, aspectLock: '2:3', instruction: SCRAPBOOK_PLAIN_INSTRUCTION },
     ],
 });
 
