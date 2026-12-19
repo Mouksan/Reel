@@ -845,3 +845,15 @@ textarea.reel-expand-text {
 }
 
 .reel-import-item:hover { background: rgba(255, 255, 255, 0.05); }
+
+/* Попап «Ротация шаблонов» */
+.reel-popup.reel-rotation { width: min(460px, 100%); }
+.reel-rotation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 14px 8px;
+    max-height: 55dvh;
+    overflow-y: auto;
+}
+.reel-rotation-status { padding: 0 14px; min-height: 1.2em; }

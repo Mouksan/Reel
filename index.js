@@ -791,18 +791,75 @@ function renderRotationList() {
 }
 
 function refreshRotationUi() {
-    renderRotationList();
-    const status = document.getElementById('reel_rotation_status');
-    if (!status) return;
+    renderRotationList(); // рисуется только если открыт попап
     const settings = getSettings();
     const { total, left } = getRotationStatus();
-    if (!settings.rotationEnabled) {
-        status.textContent = '';
-    } else if (total < 2) {
-        status.textContent = 'Отмечено меньше двух шаблонов, ротация не работает';
-    } else {
-        status.textContent = `В этом круге осталось: ${left} из ${total}`;
+    let text = '';
+    if (settings.rotationEnabled) {
+        text = total < 2
+            ? 'Отмечено меньше двух шаблонов, ротация не работает'
+            : `В этом круге осталось: ${left} из ${total}`;
     }
+    for (const id of ['reel_rotation_status', 'reel_rotation_status_pop']) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    }
+}
+
+function openRotationPopup() {
+    document.getElementById('reel_rotation_overlay')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'reel_rotation_overlay';
+    overlay.className = 'reel-popup-ov';
+    overlay.innerHTML = `
+        <div class="reel-popup reel-rotation" role="dialog" aria-label="Ротация шаблонов">
+            <div class="reel-popup-head">
+                <div class="reel-popup-title">「 Ротация шаблонов 」</div>
+                <button class="reel-popup-x" type="button" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="reel_rotation_list" class="reel-rotation-list"></div>
+            <div class="reel-hint reel-rotation-status" id="reel_rotation_status_pop"></div>
+            <div class="reel-popup-btns">
+                <button class="reel-pbtn" data-act="reset">Начать круг заново</button>
+                <button class="reel-pbtn ghost" data-act="close">Закрыть</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    const close = () => {
+        overlay.remove();
+        document.removeEventListener('keydown', onKey, true);
+    };
+    const onKey = (e) => {
+        if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    overlay.querySelector('.reel-popup-x').addEventListener('click', close);
+    overlay.querySelector('[data-act="close"]').addEventListener('click', close);
+    overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
+
+    overlay.querySelector('#reel_rotation_list').addEventListener('change', () => {
+        const settings = getSettings();
+        const boxes = overlay.querySelectorAll('#reel_rotation_list input[data-rot-id]');
+        settings.rotationIds = [...boxes].filter(b => b.checked).map(b => b.dataset.rotId);
+        // Состав пула поменялся — круг начинается заново.
+        settings.rotationQueue = [];
+        saveSettings();
+        refreshRotationUi();
+        if (settings.rotationEnabled && getRotationPool().length < 2) {
+            toastr.warning('Для ротации отметь хотя бы два шаблона', TOAST_TITLE, { timeOut: 3500 });
+        }
+    });
+    overlay.querySelector('[data-act="reset"]').addEventListener('click', () => {
+        const settings = getSettings();
+        settings.rotationQueue = [];
+        settings.rotationLast = '';
+        saveSettings();
+        refreshRotationUi();
+    });
+
+    refreshRotationUi();
 }
 
 function escapeHtml(text) {
@@ -3932,10 +3989,9 @@ function buildSettingsPanel() {
                         <span>🔀 Ротация шаблонов</span>
                     </label>
                     <div class="reel-hint">Для новых постов. Шаблоны из отмеченных берутся по одному в случайном порядке, пока круг не закончится, потом круг начинается заново. Кнопка «заново» в окне использует шаблон из выпадающего списка.</div>
-                    <div id="reel_rotation_list" class="reel-section"></div>
                     <div class="reel-hint" id="reel_rotation_status"></div>
-                    <div class="menu_button menu_button_icon" id="reel_rotation_reset" style="margin-top: 6px;">
-                        <i class="fa-solid fa-rotate-left"></i><span>Начать круг заново</span>
+                    <div class="menu_button menu_button_icon" id="reel_rotation_open" style="margin-top: 6px;">
+                        <i class="fa-solid fa-list-check"></i><span>Выбрать шаблоны для ротации</span>
                     </div>
 
                     <label class="checkbox_label reel-section">
@@ -4119,25 +4175,7 @@ ${buildStoryRandomHtml(settings)}
             toastr.warning('Для ротации отметь хотя бы два шаблона', TOAST_TITLE, { timeOut: 3500 });
         }
     });
-    document.getElementById('reel_rotation_list').addEventListener('change', () => {
-        const settings = getSettings();
-        const boxes = document.querySelectorAll('#reel_rotation_list input[data-rot-id]');
-        settings.rotationIds = [...boxes].filter(b => b.checked).map(b => b.dataset.rotId);
-        // Состав пула поменялся — круг начинается заново.
-        settings.rotationQueue = [];
-        saveSettings();
-        refreshRotationUi();
-        if (settings.rotationEnabled && getRotationPool().length < 2) {
-            toastr.warning('Для ротации отметь хотя бы два шаблона', TOAST_TITLE, { timeOut: 3500 });
-        }
-    });
-    document.getElementById('reel_rotation_reset').addEventListener('click', () => {
-        const settings = getSettings();
-        settings.rotationQueue = [];
-        settings.rotationLast = '';
-        saveSettings();
-        refreshRotationUi();
-    });
+    document.getElementById('reel_rotation_open').addEventListener('click', openRotationPopup);
 
     document.getElementById('reel_source').addEventListener('click', (e) => {
         const button = e.target.closest('[data-src]');
