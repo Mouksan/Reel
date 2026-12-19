@@ -549,6 +549,11 @@ const defaultSettings = Object.freeze({
     customKey: '',
     customModel: '',
     activePresetId: 'cinema-collage',
+    // Ротация шаблонов: «мешок» из отмеченных шаблонов, вытягиваем без возвращения.
+    rotationEnabled: false,
+    rotationIds: [],
+    rotationQueue: [],
+    rotationLast: '',
     // Размышления модели тратятся из того же бюджета, что и видимый ответ,
     // поэтому лимит щедрый.
     maxTokens: 4000,
@@ -689,6 +694,9 @@ function getSettings() {
     if (settings.dividers.trim() === LEGACY_DIVIDERS_V1.trim()) settings.dividers = DEFAULT_DIVIDERS;
     if (typeof settings.placements !== 'string') settings.placements = DEFAULT_PLACEMENTS;
     if (typeof settings.players !== 'string') settings.players = DEFAULT_PLAYERS;
+    if (!Array.isArray(settings.rotationIds)) settings.rotationIds = [];
+    if (!Array.isArray(settings.rotationQueue)) settings.rotationQueue = [];
+    if (typeof settings.rotationLast !== 'string') settings.rotationLast = '';
     // Стили вернулись в 0.3 (в 0.1 были, в 0.2 убраны).
     if (!Array.isArray(settings.styles)) settings.styles = [];
     if (typeof settings.activeStyleId !== 'string') settings.activeStyleId = '';
@@ -722,6 +730,79 @@ function saveSettings() {
 function getActivePreset() {
     const settings = getSettings();
     return settings.presets.find(p => p.id === settings.activePresetId) || settings.presets[0];
+}
+
+// ─── Ротация шаблонов ────────────────────────────────────────────────────
+/** Отмеченные для ротации шаблоны, которые ещё существуют. */
+function getRotationPool() {
+    const settings = getSettings();
+    const known = new Set(settings.presets.map(p => p.id));
+    return settings.rotationIds.filter(id => known.has(id));
+}
+
+/** Сколько шаблонов осталось в текущем круге (пустой остаток = круг начнётся заново). */
+function getRotationStatus() {
+    const settings = getSettings();
+    const pool = getRotationPool();
+    const queue = settings.rotationQueue.filter(id => pool.includes(id));
+    return { total: pool.length, left: queue.length || pool.length };
+}
+
+/**
+ * Следующий шаблон из круга: случайный, вычеркивается из остатка.
+ * Круг закончился — собирается заново; первый шаблон нового круга не совпадает с последним.
+ * null — ротация выключена или отмечено меньше двух шаблонов.
+ */
+function pickRotationPreset() {
+    const settings = getSettings();
+    if (!settings.rotationEnabled) return null;
+    const pool = getRotationPool();
+    if (pool.length < 2) return null;
+    let queue = settings.rotationQueue.filter(id => pool.includes(id));
+    let candidates = queue;
+    if (!queue.length) {
+        queue = pool.slice();
+        candidates = queue.filter(id => id !== settings.rotationLast);
+        if (!candidates.length) candidates = queue;
+    }
+    const id = candidates[Math.floor(Math.random() * candidates.length)];
+    settings.rotationQueue = queue.filter(x => x !== id);
+    settings.rotationLast = id;
+    saveSettings();
+    refreshRotationUi();
+    const preset = settings.presets.find(p => p.id === id);
+    if (!preset) return null;
+    return { preset, left: settings.rotationQueue.length, total: pool.length };
+}
+
+function renderRotationList() {
+    const box = document.getElementById('reel_rotation_list');
+    if (!box) return;
+    const settings = getSettings();
+    const html = settings.presets.map(p => `
+        <label class="checkbox_label">
+            <input type="checkbox" data-rot-id="${escapeHtml(p.id)}" ${settings.rotationIds.includes(p.id) ? 'checked' : ''}>
+            <span>${escapeHtml(p.name)}</span>
+        </label>`).join('');
+    if (box.dataset.html !== html) {
+        box.innerHTML = html;
+        box.dataset.html = html;
+    }
+}
+
+function refreshRotationUi() {
+    renderRotationList();
+    const status = document.getElementById('reel_rotation_status');
+    if (!status) return;
+    const settings = getSettings();
+    const { total, left } = getRotationStatus();
+    if (!settings.rotationEnabled) {
+        status.textContent = '';
+    } else if (total < 2) {
+        status.textContent = 'Отмечено меньше двух шаблонов, ротация не работает';
+    } else {
+        status.textContent = `В этом круге осталось: ${left} из ${total}`;
+    }
 }
 
 function escapeHtml(text) {
@@ -1459,7 +1540,7 @@ function getSubtitle(prompt) {
  * свайпа отменяет прошлый запрос. Результат ложится в свой свайп по
  * отпечатку, даже если ты успела свайпнуть или удалить сообщение выше.
  */
-async function runPrompt(messageId, { wish = '' } = {}) {
+async function runPrompt(messageId, { wish = '', rotate = false } = {}) {
     wish = String(wish || '').trim();
     const target = makeTarget(messageId);
     if (!target) {
@@ -1475,7 +1556,9 @@ async function runPrompt(messageId, { wish = '' } = {}) {
     const job = { controller: new AbortController(), cancelReason: null, epoch: state.epoch, target };
     state.jobs.set(target.key, job);
 
-    const preset = getActivePreset();
+    // Автогенерация идёт через ротацию, ручная перегенерация — с шаблоном из списка.
+    const rotation = rotate ? pickRotationPreset() : null;
+    const preset = rotation ? rotation.preset : getActivePreset();
     const template = String(preset?.instruction || '');
     const layout = /\{\{layout\}\}/i.test(template) ? pickLayout() : null;
     // Разделитель, расстановка, плеер: выбираем только то, что есть в шаблоне.
@@ -1494,7 +1577,7 @@ async function runPrompt(messageId, { wish = '' } = {}) {
     try {
         const instruction = `${buildInstruction(template, layout, picks)}\n\n${buildNamesRule()}`;
         const contextText = buildPromptContext(messageId, wish);
-        reelLog('INFO', `#${messageId}: запрос, шаблон «${preset?.name}», раскладка «${layout?.name || 'на выбор'}»${variantName ? `, рандом: ${variantName}` : ''}`, { instruction, contextText });
+        reelLog('INFO', `#${messageId}: запрос, шаблон «${preset?.name}»${rotation ? ` (ротация: осталось ${rotation.left} из ${rotation.total})` : ''}, раскладка «${layout?.name || 'на выбор'}»${variantName ? `, рандом: ${variantName}` : ''}`, { instruction, contextText });
         raw = await requestModel(instruction, contextText, job.controller.signal);
     } catch (error) {
         failure = error;
@@ -3472,6 +3555,7 @@ function refreshPresetSelect() {
         }
         select.value = settings.activePresetId;
     }
+    refreshRotationUi();
 }
 
 function openPresetManager() {
@@ -3620,6 +3704,8 @@ function openPresetManager() {
             if (!settings.removedBuiltIns.includes(removedPreset.id)) settings.removedBuiltIns.push(removedPreset.id);
         }
         if (settings.activePresetId === removedPreset.id) settings.activePresetId = settings.presets[0].id;
+        settings.rotationIds = settings.rotationIds.filter(id => id !== removedPreset.id);
+        settings.rotationQueue = settings.rotationQueue.filter(id => id !== removedPreset.id);
         editingId = settings.presets[0].id;
         saveSettings();
         renderList();
@@ -3702,7 +3788,7 @@ async function onCharacterMessageRendered(messageId, renderType) {
     if (!getSettings().enabled) return;
     if (!isCatchableReply(messageId, renderType)) return;
     if (!isAutoOn()) return;
-    runPrompt(Number(messageId));
+    runPrompt(Number(messageId), { rotate: true });
 }
 
 function onChatChanged() {
@@ -3839,6 +3925,17 @@ function buildSettingsPanel() {
                     <div class="menu_button menu_button_icon" id="reel_manage_presets" style="margin-top: 6px;">
                         <i class="fa-solid fa-sliders"></i>
                         <span>Управление шаблонами</span>
+                    </div>
+
+                    <label class="checkbox_label reel-section">
+                        <input type="checkbox" id="reel_rotation_enabled" ${settings.rotationEnabled ? 'checked' : ''}>
+                        <span>🔀 Ротация шаблонов</span>
+                    </label>
+                    <div class="reel-hint">Для новых постов. Шаблоны из отмеченных берутся по одному в случайном порядке, пока круг не закончится, потом круг начинается заново. Кнопка «заново» в окне использует шаблон из выпадающего списка.</div>
+                    <div id="reel_rotation_list" class="reel-section"></div>
+                    <div class="reel-hint" id="reel_rotation_status"></div>
+                    <div class="menu_button menu_button_icon" id="reel_rotation_reset" style="margin-top: 6px;">
+                        <i class="fa-solid fa-rotate-left"></i><span>Начать круг заново</span>
                     </div>
 
                     <label class="checkbox_label reel-section">
@@ -4011,6 +4108,36 @@ ${buildStoryRandomHtml(settings)}
     });
 
     document.getElementById('reel_manage_presets').addEventListener('click', openPresetManager);
+
+    document.getElementById('reel_rotation_enabled').addEventListener('change', (e) => {
+        const settings = getSettings();
+        settings.rotationEnabled = !!e.target.checked;
+        settings.rotationQueue = [];
+        saveSettings();
+        refreshRotationUi();
+        if (settings.rotationEnabled && getRotationPool().length < 2) {
+            toastr.warning('Для ротации отметь хотя бы два шаблона', TOAST_TITLE, { timeOut: 3500 });
+        }
+    });
+    document.getElementById('reel_rotation_list').addEventListener('change', () => {
+        const settings = getSettings();
+        const boxes = document.querySelectorAll('#reel_rotation_list input[data-rot-id]');
+        settings.rotationIds = [...boxes].filter(b => b.checked).map(b => b.dataset.rotId);
+        // Состав пула поменялся — круг начинается заново.
+        settings.rotationQueue = [];
+        saveSettings();
+        refreshRotationUi();
+        if (settings.rotationEnabled && getRotationPool().length < 2) {
+            toastr.warning('Для ротации отметь хотя бы два шаблона', TOAST_TITLE, { timeOut: 3500 });
+        }
+    });
+    document.getElementById('reel_rotation_reset').addEventListener('click', () => {
+        const settings = getSettings();
+        settings.rotationQueue = [];
+        settings.rotationLast = '';
+        saveSettings();
+        refreshRotationUi();
+    });
 
     document.getElementById('reel_source').addEventListener('click', (e) => {
         const button = e.target.closest('[data-src]');
